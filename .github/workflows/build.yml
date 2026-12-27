@@ -1,0 +1,92 @@
+# Builds every package. Download them from the run's page, under Artifacts.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_DEB: cargo-deb@3.8.0
+
+jobs:
+  android-receiver:
+    name: Android receiver
+    runs-on: ubuntu-24.04 # comes with Java 17, the Android SDK and the NDK that build.gradle.kts names
+    defaults:
+      run:
+        working-directory: android-wifi-audio-receiver
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add aarch64-linux-android x86_64-linux-android
+      - run: cargo test --locked
+        working-directory: android-wifi-audio-receiver/rust
+      # Android only updates an app signed with the same key. Without this secret every
+      # build gets a new key, and the installed app must be removed first.
+      - name: Use our signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        if: env.KEYSTORE != ''
+        run: mkdir -p "$ANDROID_USER_HOME" && echo "$KEYSTORE" | base64 -d > "$ANDROID_USER_HOME/debug.keystore"
+      - run: ./gradlew assembleDebug lintDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-receiver
+          path: android-wifi-audio-receiver/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  linux-receiver:
+    name: Linux receiver
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: linux-wifi-audio-receiver
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --locked
+      - run: >
+          rustup target add
+          x86_64-unknown-linux-musl aarch64-unknown-linux-musl arm-unknown-linux-musleabihf
+          x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu arm-unknown-linux-gnueabihf
+      - run: cargo install --locked "$CARGO_DEB"
+      - name: Install zig
+        run: |
+          python3 -m venv ~/zig
+          ~/zig/bin/pip install cargo-zigbuild==0.25.1 ziglang==0.17.1
+          echo ~/zig/bin >> "$GITHUB_PATH"
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-receiver
+          path: linux-wifi-audio-receiver/target/debs/*.deb
+          if-no-files-found: error
+
+  linux-sender:
+    name: Linux sender
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: wifi-audio-driver
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y libpipewire-0.3-dev libclang-dev
+      - run: cargo test --locked --bins # tests/tone.rs needs a running sound server
+      - run: cargo install --locked "$CARGO_DEB"
+      - run: cargo deb --locked
+      - name: Check that it still runs on Ubuntu 22.04
+        run: |
+          # Lines with a w are optional: Rust does without them on older systems.
+          newest=$(objdump -T target/release/wifi-audio | grep -v ' w ' | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -1)
+          echo "needs $newest"
+          printf '%s\n' "$newest" GLIBC_2.34 | sort -V | tail -1 | grep -qx GLIBC_2.34
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-sender
+          path: wifi-audio-driver/target/debian/*.deb
+          if-no-files-found: error

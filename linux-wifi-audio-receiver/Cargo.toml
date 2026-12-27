@@ -1,0 +1,62 @@
+[package]
+name = "wifi-audio-receiver"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Plays PC audio sent over WiFi on this machine's speaker"
+
+# Two packages, see build.sh. This one has the window and runs in the desktop session.
+[package.metadata.deb]
+name = "wifi-audio-receiver-desktop"
+maintainer = "wifi-audio <wifi-audio@localhost>"
+section = "sound"
+license-file = ["../LICENSE", "0"]
+copyright = "2026, The WiFi Audio authors"
+depends = "libc6 (>= 2.31), alsa-utils, libwebkit2gtk-4.1-0 | libwebkit2gtk-4.0-37"
+recommends = "pipewire-alsa | libasound2-plugins"
+conflicts = "wifi-audio-receiver"
+replaces = "wifi-audio-receiver"
+maintainer-scripts = "packaging/desktop/"
+extended-description = "Shows up in the tray menu of WiFi Audio on the PC and plays what it sends. With a window and an app menu entry."
+assets = [
+    ["target/release/wifi-audio-receiver", "usr/bin/", "755"],
+    ["target/release/wifi-audio-receiver-window", "usr/bin/", "755"],
+    ["packaging/desktop/wifi-audio-receiver.service", "usr/lib/systemd/user/", "644"],
+    ["packaging/desktop/wifi-audio-receiver.desktop", "usr/share/applications/", "644"],
+    ["packaging/desktop/wifi-audio-receiver.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../THIRD-PARTY.txt", "usr/share/doc/wifi-audio-receiver-desktop/", "644"],
+]
+
+# For a machine without a screen. A static program that starts with the machine.
+[package.metadata.deb.variants.headless]
+name = "wifi-audio-receiver"
+depends = "alsa-utils"
+recommends = ""
+conflicts = "wifi-audio-receiver-desktop"
+replaces = "wifi-audio-receiver-desktop"
+maintainer-scripts = "packaging/headless/"
+extended-description = "Shows up in the tray menu of WiFi Audio on the PC and plays what it sends. Controlled from a browser, on port 46000."
+systemd-units = { unit-name = "wifi-audio-receiver", enable = true }
+assets = [
+    ["target/release/wifi-audio-receiver", "usr/bin/", "755"],
+    ["../THIRD-PARTY.txt", "usr/share/doc/wifi-audio-receiver/", "644"],
+]
+
+[[bin]]
+name = "wifi-audio-receiver"
+path = "src/main.rs"
+
+[[bin]]
+name = "wifi-audio-receiver-window"
+path = "src/window.rs"
+
+[dependencies]
+libc = "0.2"
+mdns-sd = { version = "0.23.1", default-features = false }
+tiny_http = { version = "0.12", default-features = false }
+
+[profile.release]
+strip = true
+
+[profile.test]
+opt-level = 2 # the drift test simulates 10 minutes of audio

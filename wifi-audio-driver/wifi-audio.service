@@ -1,0 +1,11 @@
+[Unit]
+Description=WiFi Audio output and tray icon
+After=pipewire.service wireplumber.service pipewire-pulse.service pulseaudio.service
+
+[Service]
+ExecStart=/usr/bin/wifi-audio
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

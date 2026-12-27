@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WiFi Audio Receiver</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+
+    <string name="broadcasting">Broadcasting as</string>
+    <string name="quoted">“%s”</string>
+    <string name="not_broadcasting">Not broadcasting</string>
+    <string name="stopped">Stopped</string>
+    <string name="waiting">Waiting for the PC</string>
+    <string name="playing">Playing</string>
+    <string name="muted">Muted</string>
+    <string name="hint_stopped">Tap Start to show this phone on your PC.</string>
+    <string name="hint_starting">Announcing this phone on the network…</string>
+    <string name="hint_waiting">On the PC, click the WiFi Audio tray icon and tick “%s”. Then choose WiFi Audio as the sound output.</string>
+    <string name="hint_playing">Receiving sound from your PC.</string>
+    <string name="hint_no_wifi">Connect this phone to the same WiFi as your PC.</string>
+
+    <string name="channel">Channel</string>
+    <string name="stereo">Stereo</string>
+    <string name="left">Left</string>
+    <string name="right">Right</string>
+    <string name="channel_hint">Left and Right play only that side, from every speaker of this phone. With two phones, set one to Left and the other to Right.</string>
+
+    <string name="equalizer">Equalizer</string>
+    <string name="preset">Preset</string>
+    <!-- Same order as PRESETS in MainActivity, with Custom last. -->
+    <string-array name="presets">
+        <item>Flat</item>
+        <item>Bass boost</item>
+        <item>Treble boost</item>
+        <item>Voice</item>
+        <item>Rock</item>
+        <item>Pop</item>
+        <item>Custom</item>
+    </string-array>
+    <string name="show_equalizer">Advanced equalizer</string>
+    <string name="hide_equalizer">Hide advanced equalizer</string>
+    <string name="hz">%d Hz</string>
+    <string name="khz">%s kHz</string>
+    <string name="db">%+d dB</string>
+    <string name="equalizer_hint">Raising a band turns the rest down, so the sound does not distort.</string>
+
+    <string name="buffer">Buffer</string>
+    <string name="ms">%d ms</string>
+    <string name="buffer_hint">Raise it if the sound breaks up. Lower it for less delay.</string>
+
+    <string name="menu">Menu</string>
+    <string name="settings">Settings</string>
+    <string name="exit">Exit</string>
+    <string name="back">Back</string>
+    <string name="connection">Connection</string>
+    <string name="about">About</string>
+    <string name="version">Version %s</string>
+    <string name="about_text">Plays your PC\'s sound on this phone. The sound is not encrypted, so use it only on WiFi you trust.</string>
+    <string name="manual">Phone not listed on the PC? Run this there:\n%s</string>
+    <string name="counters">Packets: %1$d\nLost: %2$d\nToo late: %3$d\nPauses or dropouts: %4$d\nBuffered: %5$d ms</string>
+
+    <string name="notification_channel">Playback</string>
+    <string name="notification_title">Receiving PC audio</string>
+    <string name="notification_muted">Muted</string>
+    <string name="error_port">Port %d is used by another app</string>
+    <string name="error_output">Cannot open the audio output</string>
+</resources>

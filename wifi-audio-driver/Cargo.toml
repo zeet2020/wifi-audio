@@ -1,0 +1,27 @@
+[package]
+name = "wifi-audio"
+version = "0.6.1"
+edition = "2024"
+license = "MIT"
+description = "Virtual output device that streams PC audio to phones over WiFi"
+
+[package.metadata.deb]
+maintainer = "wifi-audio <wifi-audio@localhost>"
+section = "sound"
+license-file = ["../LICENSE", "0"]
+copyright = "2026, The WiFi Audio authors"
+# By hand instead of $auto, so one package fits Ubuntu 22.04 (first names) and newer.
+# Recheck libc6 after toolchain updates: objdump -T target/release/wifi-audio | grep GLIBC_
+depends = "libc6 (>= 2.34), libgcc-s1, libpipewire-0.3-0t64 | libpipewire-0.3-0, pipewire-pulse | pulseaudio-utils"
+assets = [
+    ["target/release/wifi-audio", "usr/bin/", "755"],
+    ["wifi-audio.service", "usr/lib/systemd/user/", "644"],
+    ["../THIRD-PARTY.txt", "usr/share/doc/wifi-audio/", "644"],
+    ["wifi-audio-symbolic.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+]
+
+[dependencies]
+ksni = { version = "0.4.0", default-features = false, features = ["blocking", "zruntime"] }
+libc = "0.2.192"
+mdns-sd = { version = "0.23.1", default-features = false }
+pipewire = "0.10.1"

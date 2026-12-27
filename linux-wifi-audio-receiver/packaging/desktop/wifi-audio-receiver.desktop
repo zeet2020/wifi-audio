@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=WiFi Audio Receiver
+Comment=Plays another PC's sound on this computer
+Exec=wifi-audio-receiver-window
+Icon=wifi-audio-receiver
+StartupWMClass=wifi-audio-receiver
+Categories=AudioVideo;Audio;
