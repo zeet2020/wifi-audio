@@ -20,25 +20,26 @@ jobs:
     defaults:
       run:
         working-directory: android-wifi-audio-receiver
-    env:
-      ANDROID_USER_HOME: /home/runner/.android
     steps:
       - uses: actions/checkout@v7
       - run: rustup target add aarch64-linux-android x86_64-linux-android
       - run: cargo test --locked
         working-directory: android-wifi-audio-receiver/rust
-      # Android only updates an app signed with the same key. Without this secret every
-      # build gets a new key, and the installed app must be removed first.
+      # Without these secrets every build gets a new key, and Android will not install it as an update.
       - name: Use our signing key
         env:
-          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         if: env.KEYSTORE != ''
-        run: mkdir -p "$ANDROID_USER_HOME" && echo "$KEYSTORE" | base64 -d > "$ANDROID_USER_HOME/debug.keystore"
-      - run: ./gradlew assembleDebug lintDebug
+        run: |
+          mkdir -p ~/.android
+          echo "$KEYSTORE" | base64 -d > ~/.android/wifi-audio.keystore
+          echo "$PASSWORD" > ~/.android/wifi-audio.password
+      - run: ./gradlew assembleRelease lintRelease
       - uses: actions/upload-artifact@v7
         with:
           name: android-receiver
-          path: android-wifi-audio-receiver/build/outputs/apk/debug/*.apk
+          path: android-wifi-audio-receiver/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
   linux-receiver:

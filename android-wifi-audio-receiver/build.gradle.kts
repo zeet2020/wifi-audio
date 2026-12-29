@@ -3,6 +3,10 @@ plugins { id("com.android.application") version "9.5.3" }
 val ndk = "29.0.14206865"
 val abis = mapOf("arm64-v8a" to "aarch64-linux-android", "x86_64" to "x86_64-linux-android") // phones, emulator
 
+// Android only updates an app signed with the same key, so this one must never get lost.
+// Without it, for example in someone else's copy, the debug key signs instead.
+val keystore = File(System.getProperty("user.home"), ".android/wifi-audio.keystore")
+
 android {
     namespace = "com.wifiaudio.receiver"
     compileSdk = 36
@@ -11,8 +15,19 @@ android {
     defaultConfig {
         minSdk = 26 // AAudio
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.6.1"
+        versionCode = 10
+        versionName = "0.6.2"
+    }
+    signingConfigs {
+        if (keystore.exists()) create("release") {
+            storeFile = keystore
+            storePassword = keystore.resolveSibling("wifi-audio.password").readText().trim()
+            keyAlias = "wifi-audio"
+            keyPassword = storePassword
+        }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

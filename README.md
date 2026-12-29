@@ -5,7 +5,7 @@ Play your PC's sound on phones, a Raspberry Pi or another Linux machine over WiF
 | Folder | What it is | Build |
 |---|---|---|
 | [`wifi-audio-driver`](wifi-audio-driver) | Sender for Linux | `cargo deb` |
-| [`android-wifi-audio-receiver`](android-wifi-audio-receiver) | Receiver for Android 8+ | `./gradlew assembleDebug` |
+| [`android-wifi-audio-receiver`](android-wifi-audio-receiver) | Receiver for Android 8+ | `./gradlew assembleRelease` |
 | [`linux-wifi-audio-receiver`](linux-wifi-audio-receiver/README.md) | Receiver for Linux and Raspberry Pi | `./build.sh` |
 
 ## Use
